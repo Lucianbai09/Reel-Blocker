@@ -169,6 +169,12 @@
             android:text="Webtoon" />
 
         <CheckBox
+            android:id="@+id/cb_clash_royale"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Clash Royale" />
+
+        <CheckBox
             android:id="@+id/cb_dnd"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

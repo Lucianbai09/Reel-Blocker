@@ -32,10 +32,11 @@ object Prefs {
     // back-press path tests the view-id array, which holds no id of theirs.
     const val CHESS = "com.chess"
     const val WEBTOON = "com.naver.linewebtoon"
+    const val CLASH_ROYALE = "com.supercell.clashroyale"
 
     /** Every app the service ever acts on, which is also the lock's full menu. */
     private val APPS =
-        listOf(YOUTUBE, INSTAGRAM, DISCORD, TIKTOK, TIKTOK_ALT, CHESS, WEBTOON)
+        listOf(YOUTUBE, INSTAGRAM, DISCORD, TIKTOK, TIKTOK_ALT, CHESS, WEBTOON, CLASH_ROYALE)
 
     /**
      * Browsers the site block reads the address bar of, mapped to that bar's view id.
@@ -61,6 +62,7 @@ object Prefs {
     const val LOCK_TIKTOK = "lock_tiktok"
     const val LOCK_CHESS = "lock_chess"
     const val LOCK_WEBTOON = "lock_webtoon"
+    const val LOCK_CLASH_ROYALE = "lock_clash_royale"
     const val LOCK_DND = "lock_dnd"
 
     /**
@@ -154,6 +156,7 @@ object Prefs {
         TIKTOK, TIKTOK_ALT -> p.getBoolean(LOCK_TIKTOK, true)
         CHESS -> p.getBoolean(LOCK_CHESS, true)
         WEBTOON -> p.getBoolean(LOCK_WEBTOON, true)
+        CLASH_ROYALE -> p.getBoolean(LOCK_CLASH_ROYALE, true)
         else -> false
     }
 

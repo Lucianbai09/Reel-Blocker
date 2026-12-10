@@ -2,7 +2,7 @@
 
 Personal Android app that bounces you out of YouTube Shorts and Instagram Reels, stops
 the Instagram and TikTok feeds from scrolling, and can lock YouTube, Instagram, TikTok,
-Discord, Chess.com and Webtoon entirely. Built to cost nothing when it isn't blocking.
+Discord, Chess.com, Webtoon and Clash Royale entirely. Built to cost nothing when it isn't blocking.
 
 ## Features
 
@@ -10,7 +10,7 @@ Discord, Chess.com and Webtoon entirely. Built to cost nothing when it isn't blo
   player opens, and stops the Instagram home feed and the TikTok feed from scrolling.
   The feeds need a one-time setup tap each, below.
 - **Lock apps** — sends you Home with a "Locked" toast when a locked app opens.
-  YouTube, Instagram, TikTok, Discord, Chess.com and Webtoon are toggled separately.
+  YouTube, Instagram, TikTok, Discord, Chess.com, Webtoon and Clash Royale are toggled separately.
 - **Block distractions** — presses Back when the browser's address bar shows one of a
   short built-in list of sites. One switch, no per-site options; the list lives in
   `BlockerService.blockedSites`. Covers Chrome, Brave, Edge, Samsung Internet and Firefox.
@@ -179,12 +179,12 @@ above. If an install fails with *"App not installed"*, uninstall the old copy fi
 **There is no `INTERNET` permission.** Android enforces that at the kernel level, so
 this app cannot open a network socket — nothing it sees can leave the phone, ever.
 
-- Sees YouTube, Instagram, TikTok, Discord, Chess.com and Webtoon only, and only while a
-  switch needs them; the system filters everything else out before it reaches the app.
-  Discord, Chess.com and Webtoon are dropped from the filter entirely unless the lock is
+- Sees YouTube, Instagram, TikTok, Discord, Chess.com, Webtoon, Clash Royale and a few
+  browsers only, and only while a switch needs them; the system filters everything else
+  out before it reaches the app. Discord, Chess.com, Webtoon and Clash Royale are dropped from the filter entirely unless the lock is
   on and the box is ticked, and TikTok until either its feed has been set up or its box
   is ticked.
-- Stores fourteen values privately, with backup disabled: ten on/off flags, one
+- Stores sixteen values privately, with backup disabled: twelve on/off flags, one
   timestamp, the two learned view ids, and which feed a setup tap is waiting on. Screen
   content is never written down.
 - Can press Back, press Home, and scroll a list back to the top. That's the whole list
@@ -224,10 +224,10 @@ nothing fetches a node until the app being scrolled is one with a feed set up �
 you configured TikTok and not Instagram, scrolling Instagram costs a couple of in-memory
 reads and no node fetch at all.
 
-The lock-only apps are filtered more tightly than the rest. Discord, Chess.com and
-Webtoon have no short-form feed at all, so Block Shorts can never act on them — and
-Discord in particular is a chat app that fires content-changed on every message. All
-three are in the filter only when the lock is on and that box is ticked. Since a locked
+The lock-only apps are filtered more tightly than the rest. Discord, Chess.com,
+Webtoon and Clash Royale have no short-form feed at all, so Block Shorts can never act on
+them — and Discord in particular is a chat app that fires content-changed on every
+message. All four are in the filter only when the lock is on and that box is ticked. Since a locked
 app bounces you Home on its first window event, being in the filter costs one event per
 attempt to open it, not a stream.
 

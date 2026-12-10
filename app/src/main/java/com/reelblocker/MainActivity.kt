@@ -35,6 +35,7 @@ class MainActivity : Activity() {
     private lateinit var cbDiscord: CheckBox
     private lateinit var cbChess: CheckBox
     private lateinit var cbWebtoon: CheckBox
+    private lateinit var cbClashRoyale: CheckBox
     private lateinit var cbDnd: CheckBox
     private lateinit var swSites: Switch
     private lateinit var tvSites: TextView
@@ -62,6 +63,7 @@ class MainActivity : Activity() {
         cbDiscord = findViewById(R.id.cb_discord)
         cbChess = findViewById(R.id.cb_chess)
         cbWebtoon = findViewById(R.id.cb_webtoon)
+        cbClashRoyale = findViewById(R.id.cb_clash_royale)
         cbDnd = findViewById(R.id.cb_dnd)
         swSites = findViewById(R.id.sw_sites)
         tvSites = findViewById(R.id.tv_sites)
@@ -107,6 +109,9 @@ class MainActivity : Activity() {
         }
         cbWebtoon.setOnClickListener {
             Prefs.setFlag(this, Prefs.LOCK_WEBTOON, cbWebtoon.isChecked)
+        }
+        cbClashRoyale.setOnClickListener {
+            Prefs.setFlag(this, Prefs.LOCK_CLASH_ROYALE, cbClashRoyale.isChecked)
         }
         cbDnd.setOnClickListener {
             // Refuse to store it until access exists, so the checkbox never claims
@@ -185,6 +190,7 @@ class MainActivity : Activity() {
         cbDiscord.isChecked = p.getBoolean(Prefs.LOCK_DISCORD, true)
         cbChess.isChecked = p.getBoolean(Prefs.LOCK_CHESS, true)
         cbWebtoon.isChecked = p.getBoolean(Prefs.LOCK_WEBTOON, true)
+        cbClashRoyale.isChecked = p.getBoolean(Prefs.LOCK_CLASH_ROYALE, true)
         // Access can be revoked in Settings, so this is re-checked rather than trusted.
         cbDnd.isChecked = p.getBoolean(Prefs.LOCK_DND, false) && dndAccessGranted()
 
