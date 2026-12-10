@@ -189,7 +189,42 @@
             android:layout_marginTop="24dp"
             android:background="#20000000" />
 
-        <!-- Feature 3 -->
+        <!-- Feature 3. The list is in BlockerService and is never shown here. -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Block distractions"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="4dp"
+            android:text="Backs out of a few distracting websites in your browser. Everything else in the browser works normally." />
+
+        <Switch
+            android:id="@+id/sw_sites"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="On" />
+
+        <TextView
+            android:id="@+id/tv_sites"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="4dp"
+            android:text="Off"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginBottom="24dp"
+            android:layout_marginTop="24dp"
+            android:background="#20000000" />
+
+        <!-- Feature 4 -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

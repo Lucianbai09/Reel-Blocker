@@ -36,6 +36,8 @@ class MainActivity : Activity() {
     private lateinit var cbChess: CheckBox
     private lateinit var cbWebtoon: CheckBox
     private lateinit var cbDnd: CheckBox
+    private lateinit var swSites: Switch
+    private lateinit var tvSites: TextView
     private lateinit var etPause: EditText
     private lateinit var btnPause: Button
     private lateinit var tvPause: TextView
@@ -61,6 +63,8 @@ class MainActivity : Activity() {
         cbChess = findViewById(R.id.cb_chess)
         cbWebtoon = findViewById(R.id.cb_webtoon)
         cbDnd = findViewById(R.id.cb_dnd)
+        swSites = findViewById(R.id.sw_sites)
+        tvSites = findViewById(R.id.tv_sites)
         etPause = findViewById(R.id.et_pause)
         btnPause = findViewById(R.id.btn_pause)
         tvPause = findViewById(R.id.tv_pause)
@@ -78,6 +82,10 @@ class MainActivity : Activity() {
         }
         swLock.setOnClickListener {
             Prefs.setFlag(this, Prefs.LOCK_ON, swLock.isChecked)
+            refresh()
+        }
+        swSites.setOnClickListener {
+            Prefs.setFlag(this, Prefs.SITES_ON, swSites.isChecked)
             refresh()
         }
         btnLearnInstagram.setOnClickListener { armLearning(Prefs.FEED_ID) }
@@ -162,6 +170,7 @@ class MainActivity : Activity() {
         // forgotten, and tapping one would then arm what was already armed.
         val shortsOn = p.getBoolean(Prefs.SHORTS_ON, false)
         val lockOn = p.getBoolean(Prefs.LOCK_ON, false)
+        val sitesOn = p.getBoolean(Prefs.SITES_ON, false)
         val paused = Prefs.paused(p)
         val until = p.getLong(Prefs.PAUSE_UNTIL, 0L)
 
@@ -179,10 +188,13 @@ class MainActivity : Activity() {
         // Access can be revoked in Settings, so this is re-checked rather than trusted.
         cbDnd.isChecked = p.getBoolean(Prefs.LOCK_DND, false) && dndAccessGranted()
 
+        swSites.isChecked = sitesOn
+        tvSites.text = statusText(sitesOn, paused, until)
+
         feedRow(p, tvFeedInstagram, btnLearnInstagram, Prefs.FEED_ID)
         feedRow(p, tvFeedTiktok, btnLearnTiktok, Prefs.FEED_ID_TIKTOK)
 
-        val armed = shortsOn || lockOn
+        val armed = shortsOn || lockOn || sitesOn
         etPause.isEnabled = armed && !paused
         btnPause.isEnabled = armed && !paused
         btnResume.visibility = if (paused) View.VISIBLE else View.GONE

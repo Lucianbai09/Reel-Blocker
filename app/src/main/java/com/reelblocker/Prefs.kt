@@ -37,9 +37,23 @@ object Prefs {
     private val APPS =
         listOf(YOUTUBE, INSTAGRAM, DISCORD, TIKTOK, TIKTOK_ALT, CHESS, WEBTOON)
 
+    /**
+     * Browsers the site block reads the address bar of, mapped to that bar's view id.
+     * Like the ids in BlockerService these are the apps' own and can be renamed by an
+     * update. Kept apart from APPS on purpose, so a browser can never end up locked.
+     */
+    private val BROWSERS = mapOf(
+        "com.android.chrome" to "com.android.chrome:id/url_bar",
+        "com.brave.browser" to "com.brave.browser:id/url_bar",
+        "com.microsoft.emmx" to "com.microsoft.emmx:id/url_bar",
+        "com.sec.android.app.sbrowser" to "com.sec.android.app.sbrowser:id/location_bar_edit_text",
+        "org.mozilla.firefox" to "org.mozilla.firefox:id/mozac_browser_toolbar_url_view"
+    )
+
     private const val FILE = "reelblocker"
 
     const val SHORTS_ON = "shorts_on"
+    const val SITES_ON = "sites_on"
     const val LOCK_ON = "lock_on"
     const val LOCK_YOUTUBE = "lock_youtube"
     const val LOCK_INSTAGRAM = "lock_instagram"
@@ -82,7 +96,10 @@ object Prefs {
 
     fun get(c: Context): SharedPreferences = c.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    fun watched(pkg: String) = pkg in APPS
+    fun watched(pkg: String) = pkg in APPS || pkg in BROWSERS
+
+    /** The address bar id for a browser, or null for anything that is not one. */
+    fun urlBarId(pkg: String): String? = BROWSERS[pkg]
 
     /** The one rule. Every "is this on right now" question goes through here. */
     fun paused(p: SharedPreferences) = p.getLong(PAUSE_UNTIL, 0L) > System.currentTimeMillis()
@@ -100,6 +117,8 @@ object Prefs {
     fun shortsActive(p: SharedPreferences) = p.getBoolean(SHORTS_ON, false) && !paused(p)
 
     fun lockActive(p: SharedPreferences) = p.getBoolean(LOCK_ON, false) && !paused(p)
+
+    fun sitesActive(p: SharedPreferences) = p.getBoolean(SITES_ON, false) && !paused(p)
 
     /** The pref key a package's feed id lives under, or null for apps with no feed to learn. */
     fun feedKey(pkg: String): String? = when (pkg) {
@@ -150,7 +169,9 @@ object Prefs {
      * mean a wakeup per message for nothing. It is included only when the lock is on
      * and its box is ticked.
      */
-    fun watchedPackages(p: SharedPreferences, shorts: Boolean, lock: Boolean): Array<String> {
+    fun watchedPackages(
+        p: SharedPreferences, shorts: Boolean, lock: Boolean, sites: Boolean
+    ): Array<String> {
         val pkgs = linkedSetOf<String>()
         if (shorts) {
             pkgs += YOUTUBE
@@ -166,6 +187,9 @@ object Prefs {
             }
         }
         if (lock) APPS.filterTo(pkgs) { lockedApp(p, it) }
+        // Browsers fire content-changed constantly, so they are in only while the site
+        // block is switched on.
+        if (sites) pkgs += BROWSERS.keys
         // A capture in progress needs that app's events even with both toggles off.
         when (learningFor(p)) {
             FEED_ID -> pkgs += INSTAGRAM

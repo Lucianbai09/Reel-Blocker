@@ -11,6 +11,9 @@ Discord, Chess.com and Webtoon entirely. Built to cost nothing when it isn't blo
   The feeds need a one-time setup tap each, below.
 - **Lock apps** — sends you Home with a "Locked" toast when a locked app opens.
   YouTube, Instagram, TikTok, Discord, Chess.com and Webtoon are toggled separately.
+- **Block distractions** — presses Back when the browser's address bar shows one of a
+  short built-in list of sites. One switch, no per-site options; the list lives in
+  `BlockerService.blockedSites`. Covers Chrome, Brave, Edge, Samsung Internet and Firefox.
 - **Pause blocking** — the escape hatch. Enter minutes, tap **Pause**, and everything
   above stops for that long, counts down in the notification, and comes back on by
   itself. The switches stay on the whole time.

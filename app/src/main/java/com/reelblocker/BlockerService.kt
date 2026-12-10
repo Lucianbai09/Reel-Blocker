@@ -38,6 +38,13 @@ class BlockerService : AccessibilityService() {
         "com.google.android.youtube:id/reel_progress_bar",
         "com.instagram.android:id/clips_viewer_view_pager"
     )
+
+    // Matched as plain substrings of the address bar, so subdomains (www., m.) and
+    // any path under them are caught too. The browsers and their bar ids are in Prefs.
+    private val blockedSites = arrayOf(
+        "hentairead.com",
+        "pornhub.com"
+    )
     // ------------------------------------------------------------------------
 
     // Long enough to swallow the burst of events the back-press itself generates,
@@ -166,7 +173,8 @@ class BlockerService : AccessibilityService() {
         // we listen at, not which apps we care about.
         val shortsOn = prefs.getBoolean(Prefs.SHORTS_ON, false)
         val lockOn = prefs.getBoolean(Prefs.LOCK_ON, false)
-        val packages = Prefs.watchedPackages(prefs, shortsOn, lockOn)
+        val sitesOn = prefs.getBoolean(Prefs.SITES_ON, false)
+        val packages = Prefs.watchedPackages(prefs, shortsOn, lockOn, sitesOn)
 
         var wanted = when {
             // Nothing left to watch. Say "no events" outright rather than leaning on
@@ -181,8 +189,9 @@ class BlockerService : AccessibilityService() {
             // Shorts detection needs content-changed: YouTube opens Shorts inside its
             // existing window, so entering the feed often fires no window-state event
             // at all. This is the expensive tier and it is only ever on while the
-            // Shorts switch is on and nothing is paused.
-            shortsOn ->
+            // Shorts switch is on and nothing is paused. The site block needs it too:
+            // navigating within a tab changes the address bar, not the window.
+            shortsOn || sitesOn ->
                 AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             // Opening an app always changes the window, so the lock needs no more.
             else -> AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
@@ -253,7 +262,8 @@ class BlockerService : AccessibilityService() {
 
         val shorts = Prefs.shortsActive(prefs)
         val lock = Prefs.lockActive(prefs)
-        if (!shorts && !lock) {
+        val sites = Prefs.sitesActive(prefs)
+        if (!shorts && !lock && !sites) {
             // Either paused, or switched off. Re-asking for the right tier is all that
             // is needed; the call is a no-op unless something actually changed.
             applyEventTypes()
@@ -262,6 +272,19 @@ class BlockerService : AccessibilityService() {
 
         val now = System.currentTimeMillis()
         if (now - lastActionAt < cooldownMs) return
+
+        // Browsers are never locked and have no Shorts, so they end here either way.
+        val urlBar = Prefs.urlBarId(pkg)
+        if (urlBar != null) {
+            if (sites && onBlockedSite(urlBar)) {
+                lastActionAt = now
+                // Back, not Home: it leaves the tab for the page before, where Home would
+                // leave the site loaded and bounce you every time the browser reopened.
+                performGlobalAction(GLOBAL_ACTION_BACK)
+                Toast.makeText(this, "Blocked", Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
 
         if (lock && Prefs.lockedApp(prefs, pkg)) {
             lastActionAt = now
@@ -295,6 +318,20 @@ class BlockerService : AccessibilityService() {
                 return
             }
         }
+    }
+
+    /**
+     * Whether the browser's address bar shows a blocked site. Same cost rule as Shorts
+     * detection: one root fetch and one indexed id lookup, never a tree walk.
+     *
+     * Visibility is deliberately not checked, unlike the Shorts ids: browsers slide the
+     * bar away while you scroll a page, and the page is still the site.
+     */
+    private fun onBlockedSite(urlBar: String): Boolean {
+        val root = rootInActiveWindow ?: return false
+        val text = root.findAccessibilityNodeInfosByViewId(urlBar).firstOrNull()?.text
+            ?: return false
+        return blockedSites.any { text.contains(it, ignoreCase = true) }
     }
 
     /**
@@ -405,14 +442,16 @@ class BlockerService : AccessibilityService() {
         // rather than vanishing and looking like everything was turned off.
         val shortsOn = prefs.getBoolean(Prefs.SHORTS_ON, false)
         val lockOn = prefs.getBoolean(Prefs.LOCK_ON, false)
-        if (!shortsOn && !lockOn) {
+        val sitesOn = prefs.getBoolean(Prefs.SITES_ON, false)
+        if (!shortsOn && !lockOn && !sitesOn) {
             nm.cancel(NOTIF_ID)
             return
         }
 
         val what = listOfNotNull(
             if (shortsOn) "Blocking scrolling" else null,
-            if (lockOn) "Apps locked" else null
+            if (lockOn) "Apps locked" else null,
+            if (sitesOn) "Blocking distractions" else null
         ).joinToString(" · ")
 
         val tap = PendingIntent.getActivity(
