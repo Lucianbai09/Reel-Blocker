@@ -43,7 +43,8 @@ class BlockerService : AccessibilityService() {
     // any path under them are caught too. The browsers and their bar ids are in Prefs.
     private val blockedSites = arrayOf(
         "hentairead.com",
-        "pornhub.com"
+        "pornhub.com",
+        "toongod.org"
     )
     // ------------------------------------------------------------------------
 
